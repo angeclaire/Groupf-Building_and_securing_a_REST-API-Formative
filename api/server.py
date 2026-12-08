@@ -7,11 +7,19 @@ Endpoints:
     PUT    /transactions/{id}   -> update an existing transaction
     DELETE /transactions/{id}   -> delete a transaction
 
+All endpoints require HTTP Basic Authentication (see _is_authorized).
+Credentials come from the API_USERNAME / API_PASSWORD environment variables
+(defaults: admin / momo2026, for local testing only).
+
 Run from the project root:
     python api/server.py
 """
+import base64
+import binascii
 import json
+import os
 import re
+import secrets
 import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -24,6 +32,11 @@ from dsa.parse_xml import parse_sms_xml  # noqa: E402
 XML_PATH = ROOT / "data" / "modified_sms_v2.xml"
 HOST, PORT = "localhost", 8000
 
+# Task 3 - credentials for Basic Auth. Read from environment variables so the
+# password is not hard-coded in the code; the defaults are for local testing only.
+API_USERNAME = os.environ.get("API_USERNAME", "admin")
+API_PASSWORD = os.environ.get("API_PASSWORD", "momo2026")
+
 # In-memory store: id -> transaction (parsed once at startup)
 transactions = {t["id"]: t for t in parse_sms_xml(XML_PATH)}
 next_id = max(transactions, default=0) + 1
@@ -34,11 +47,13 @@ ITEM_PATH = re.compile(r"^/transactions/(\d+)/?$")
 
 class TransactionHandler(BaseHTTPRequestHandler):
     # ---------- helpers ----------
-    def _send_json(self, status, payload=None):
+    def _send_json(self, status, payload=None, extra_headers=None):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else b""
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
+        for name, value in (extra_headers or {}).items():
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)
 
@@ -55,8 +70,30 @@ class TransactionHandler(BaseHTTPRequestHandler):
         return data if isinstance(data, dict) and data else None
 
     def _is_authorized(self):
-        # Task 3 (Basic Auth) plugs in here. For now every request is allowed.
-        return True
+        """Task 3 - Basic Authentication.
+
+        Returns True if the request carries valid credentials. Otherwise it
+        sends a 401 Unauthorized reply itself and returns False.
+        """
+        header = self.headers.get("Authorization", "")
+        if header.startswith("Basic "):
+            try:
+                decoded = base64.b64decode(header[6:], validate=True).decode("utf-8")
+                username, _, password = decoded.partition(":")
+                # compare_digest compares in constant time (resists timing attacks)
+                user_ok = secrets.compare_digest(username.encode(), API_USERNAME.encode())
+                pass_ok = secrets.compare_digest(password.encode(), API_PASSWORD.encode())
+                if user_ok and pass_ok:
+                    return True
+            except (binascii.Error, UnicodeDecodeError):
+                pass  # malformed header: treat as invalid credentials
+
+        self._send_json(
+            401,
+            {"error": "Unauthorized: invalid or missing credentials"},
+            extra_headers={"WWW-Authenticate": 'Basic realm="MoMo API"'},
+        )
+        return False
 
     def _route(self):
         """Return (kind, id) where kind is 'list', 'item' or None."""
