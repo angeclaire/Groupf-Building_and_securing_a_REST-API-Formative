@@ -1,2 +1,0 @@
-HTTP 200
-{"message": "Transaction 1692 deleted"}

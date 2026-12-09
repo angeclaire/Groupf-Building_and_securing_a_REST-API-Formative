@@ -1,2 +1,0 @@
-HTTP 401
-{"error": "Unauthorized: invalid or missing credentials"}
