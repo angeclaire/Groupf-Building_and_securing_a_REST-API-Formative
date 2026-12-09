@@ -23,6 +23,10 @@ TS = r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})"
 AMT = r"([\d,]+)"
 
 PATTERNS = [
+    # Withdrawal/agent-cash-out messages.
+    ("withdrawal", re.compile(
+        rf"withdrawn {AMT} RWF .*? at {TS}",
+        re.IGNORECASE)),
     # You have received 2000 RWF from Jane Smith (*********013) on your mobile money account at <ts>.
     ("incoming_money", re.compile(
         rf"You have received {AMT} RWF from (?P<sender>.+?) \(.*?\) on your mobile money account at {TS}")),

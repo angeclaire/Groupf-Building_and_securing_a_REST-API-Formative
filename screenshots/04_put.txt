@@ -1,0 +1,2 @@
+HTTP 200
+{"transaction_type": "payment", "amount": 1750, "receiver": "Test Shop", "id": 1692}

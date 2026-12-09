@@ -1,0 +1,70 @@
+
+=== 20 records ===
+
+  Case: average (all ids)
+  Method                  Time/lookup (us)     Speed vs linear
+  Linear search                     0.8016                1.0x
+  Dictionary lookup                 0.1305                6.1x
+  Binary search                     0.2346                3.4x
+
+  Case: worst case (last id)
+  Method                  Time/lookup (us)     Speed vs linear
+  Linear search                     2.4343                1.0x
+  Dictionary lookup                 0.3423                7.1x
+  Binary search                     0.5138                4.7x
+
+=== 1000 records ===
+
+  Case: average (all ids)
+  Method                  Time/lookup (us)     Speed vs linear
+  Linear search                    52.1678                1.0x
+  Dictionary lookup                 0.1192              437.6x
+  Binary search                     0.4620              112.9x
+
+  Case: worst case (last id)
+  Method                  Time/lookup (us)     Speed vs linear
+  Linear search                    74.2846                1.0x
+  Dictionary lookup                 0.5295              140.3x
+  Binary search                     0.4449              167.0x
+
+=== 1691 records ===
+
+  Case: average (all ids)
+  Method                  Time/lookup (us)     Speed vs linear
+  Linear search                    55.8760                1.0x
+  Dictionary lookup                 0.1091              512.2x
+  Binary search                     0.3059              182.7x
+
+  Case: worst case (last id)
+  Method                  Time/lookup (us)     Speed vs linear
+  Linear search                   119.6142                1.0x
+  Dictionary lookup                 0.1318              907.5x
+  Binary search                     0.3176              376.6x
+
+=== 10000 records ===
+
+  Case: average (all ids)
+  Method                  Time/lookup (us)     Speed vs linear
+  Linear search                   975.8146                1.0x
+  Dictionary lookup                 0.2471            3,948.8x
+  Binary search                     1.1490              849.3x
+
+  Case: worst case (last id)
+  Method                  Time/lookup (us)     Speed vs linear
+  Linear search                  2276.1492                1.0x
+  Dictionary lookup                 0.3800            5,989.9x
+  Binary search                     0.7765            2,931.3x
+
+=== 100000 records ===
+
+  Case: average (all ids)
+  Method                  Time/lookup (us)     Speed vs linear
+  Linear search                 11693.2085                1.0x
+  Dictionary lookup                 0.2930           39,903.8x
+  Binary search                     1.0398           11,245.6x
+
+  Case: worst case (last id)
+  Method                  Time/lookup (us)     Speed vs linear
+  Linear search                 25835.4140                1.0x
+  Dictionary lookup                 0.3330           77,583.8x
+  Binary search                     0.7820           33,037.6x
