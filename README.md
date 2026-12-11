@@ -46,7 +46,8 @@ The measured results are saved to `dsa/results.txt`.
 
 ## Project structure
 
-Testing & Validation
+Testing & Validation- (Nwando)
+
 The API was tested thoroughly using curl commands to ensure all endpoints functioned correctly and security measures were active. The following test cases were executed:
 
 Unauthorized Access: A request with invalid credentials (wrong:wrong) correctly returned a 401 Unauthorized error.
