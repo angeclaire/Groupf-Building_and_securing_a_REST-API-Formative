@@ -5,7 +5,7 @@ A plain-Python REST API for MoMo SMS transactions parsed from `data/modified_sms
 ## Requirements
 
 - Python 3.9 or newer
-- No third-party packages to run the API (`reportlab` only to rebuild the PDF report)
+- No third-party packages
 
 ## Setup
 
@@ -42,15 +42,6 @@ python dsa\dsa_comparison.py
 ```
 
 Results are saved to `dsa/results.txt`.
-
-## Rebuild the PDF report
-
-Run this after the search comparison, so the report shows the latest results:
-
-```powershell
-pip install reportlab
-python generate_report_assets.py
-```
 
 ## Testing and validation (Nwando)
 
