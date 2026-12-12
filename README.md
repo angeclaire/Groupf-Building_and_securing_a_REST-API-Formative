@@ -46,6 +46,19 @@ The measured results are saved to `dsa/results.txt`.
 
 ## Project structure
 
+Testing & Validation- (Nwando)
+
+The API was tested thoroughly using curl commands to ensure all endpoints functioned correctly and security measures were active. The following test cases were executed:
+
+Unauthorized Access: A request with invalid credentials (wrong:wrong) correctly returned a 401 Unauthorized error.
+
+GET Transactions: A request with valid credentials successfully returned the list of parsed JSON transactions.
+
+POST Transaction: A new transaction was successfully created, returning a new ID (1692).
+
+PUT Transaction: The amount for ID 1692 was successfully updated to 9999.
+
+DELETE Transaction: ID 1692 was successfully removed from the database.
 - `api/server.py` - HTTP server and CRUD endpoints
 - `dsa/parse_xml.py` - XML-to-JSON parser
 - `dsa/dsa_comparison.py` - linear, dictionary, and binary search benchmark
