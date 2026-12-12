@@ -11,7 +11,7 @@ or as child elements:
 import json
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -20,12 +20,23 @@ from pathlib import Path
 # lives inside the free-text "body" attribute, so we pull it out with regexes.
 # ---------------------------------------------------------------------------
 TS = r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})"
-AMT = r"([\d,]+)"
+AMT = r"(?P<amount>[\d,]+)"
+
+# The SMS texts use Rwanda time (UTC+2), so fallback timestamps must match.
+RWANDA_TIME = timezone(timedelta(hours=2))
+
+# Name used for the owner of the phone, who the messages only call "you".
+ACCOUNT_HOLDER = "account_holder"
+
+# Which side of each transaction type is the phone owner.
+OUTGOING = {"payment", "transfer", "withdrawal", "third_party_payment",
+            "airtime_bundle", "failed_transaction"}
+INCOMING = {"incoming_money", "bank_deposit", "reversal"}
 
 PATTERNS = [
-    # Withdrawal/agent-cash-out messages.
+    # ... via agent: Agent Sophia (2507...), withdrawn 20000 RWF from your ... at <ts>
     ("withdrawal", re.compile(
-        rf"withdrawn {AMT} RWF .*? at {TS}",
+        rf"via agent: (?P<receiver>.+?) \(\d+\), withdrawn {AMT} RWF .*? at {TS}",
         re.IGNORECASE)),
     # You have received 2000 RWF from Jane Smith (*********013) on your mobile money account at <ts>.
     ("incoming_money", re.compile(
@@ -43,6 +54,23 @@ PATTERNS = [
     # *164*S*Y'ello,A transaction of 2000 RWF by Data Bundle MTN on your MOMO account was successfully completed at <ts>.
     ("third_party_payment", re.compile(
         rf"A transaction of {AMT} RWF by (?P<receiver>.+?) on your MOMO account was successfully completed at {TS}")),
+    # You have transferred 50000 RWF to Linda Green (2507...) from your ... at <ts>.
+    ("transfer", re.compile(
+        rf"You have transferred {AMT} RWF to (?P<receiver>.+?) \(\d+\) from your mobile money account .*? at {TS}")),
+    # Yello!Umaze kugura 2,000FRW(2GB) igura 2,000 RWF   (airtime / data bundle)
+    ("airtime_bundle", re.compile(
+        rf"Umaze kugura (?P<receiver>.+?) igura {AMT} RWF")),
+    ("reversal", re.compile(
+        rf"transaction to (?P<sender>.+?) \(\d+\) with {AMT} RWF has been reversed at {TS}")),
+    ("reversal_initiated", re.compile(
+        rf"A reversal has been initiated for your transaction to (?P<receiver>.+?) \(\d+\) with {AMT} RWF")),
+    ("failed_transaction", re.compile(
+        rf"the transaction with amount {AMT} RWF for (?P<receiver>.+?) with message: .*? failed at {TS}")),
+    ("failed_transaction", re.compile(
+        rf"Your payment of {AMT} RWF to (?P<receiver>.+?)(?: with token.*?)? has failed at {TS}")),
+    ("bank_deposit", re.compile(
+        rf"(?P<date>\d{{4}}-\d{{2}}-\d{{2}}) DEPOSIT RWF {AMT}")),
+    ("one_time_password", re.compile(r"one-time password")),
 ]
 
 
@@ -68,13 +96,20 @@ def extract_fields(body, epoch_ms=None):
         if m:
             groups = m.groupdict()
             fields["transaction_type"] = tx_type
-            fields["amount"] = _to_int(m.group(1))
+            fields["amount"] = _to_int(groups.get("amount"))
             fields["sender"] = (groups.get("sender") or "").strip() or None
             fields["receiver"] = (groups.get("receiver") or "").strip() or None
-            fields["timestamp"] = m.group(m.lastindex)  # the timestamp is the last group
+            # Patterns that capture a full timestamp have it as their last group.
+            last = m.group(m.lastindex) if m.lastindex else ""
+            if re.fullmatch(TS, last or ""):
+                fields["timestamp"] = last
+            if tx_type in OUTGOING and not fields["sender"]:
+                fields["sender"] = ACCOUNT_HOLDER
+            if tx_type in INCOMING and not fields["receiver"]:
+                fields["receiver"] = ACCOUNT_HOLDER
             break
 
-    m = re.search(r"Fee was:? ?([\d,]+) RWF", body)
+    m = re.search(r"Fee (?:was|paid):? ?([\d,]+) RWF", body)
     if m:
         fields["fee"] = _to_int(m.group(1))
 
@@ -89,7 +124,7 @@ def extract_fields(body, epoch_ms=None):
     # Fallback timestamp: the phone's epoch (milliseconds) if the body has none
     if fields["timestamp"] is None and epoch_ms:
         try:
-            fields["timestamp"] = datetime.fromtimestamp(int(epoch_ms) / 1000, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+            fields["timestamp"] = datetime.fromtimestamp(int(epoch_ms) / 1000, tz=RWANDA_TIME).strftime("%Y-%m-%d %H:%M:%S")
         except (ValueError, OverflowError, OSError):
             pass
 
@@ -104,7 +139,8 @@ def parse_sms_xml(xml_path):
     seen_ids = set()
 
     for position, element in enumerate(root, start=1):
-        record = dict(element.attrib)  # attribute-style fields
+        # attribute-style fields; the text "null" becomes a real JSON null
+        record = {k: (None if v == "null" else v) for k, v in element.attrib.items()}
 
         for child in element:  # child-element-style fields
             record[child.tag] = (child.text or "").strip()

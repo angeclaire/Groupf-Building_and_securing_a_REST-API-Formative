@@ -4,10 +4,12 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+from api.server import API_PASSWORD, API_USERNAME  # reads .env
+
 
 BASE = "http://localhost:8000"
-AUTH = "Basic " + base64.b64encode(b"admin:momo2026").decode("ascii")
-OUT = Path("screenshots")
+AUTH = "Basic " + base64.b64encode(f"{API_USERNAME}:{API_PASSWORD}".encode()).decode("ascii")
+OUT = Path("test_output")
 OUT.mkdir(exist_ok=True)
 
 
