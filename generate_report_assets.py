@@ -25,7 +25,11 @@ SCREENSHOTS = {
     "06_PUT_update_transaction_200.png": "Successful PUT (200)",
     "07_DELETE_remove_transaction_200.png": "Successful DELETE (200)",
     "08_GET_after_delete_404.png": "Deleted record is gone (404)",
+    # added to the report only if these files exist
+    "11_dsa_comparison.png": "Search comparison running in the terminal",
+    "12_unit_tests.png": "Automated API tests passing",
 }
+OPTIONAL = {"11_dsa_comparison.png", "12_unit_tests.png"}
 
 
 def inline(text):
@@ -86,6 +90,8 @@ def screenshots():
     story = []
     for name, caption in SCREENSHOTS.items():
         path = ROOT / "screenshots" / name
+        if name in OPTIONAL and not path.exists():
+            continue
         width, height = ImageReader(str(path)).getSize()
         story.append(KeepTogether([
             Paragraph(caption, STYLES["Heading3"]),

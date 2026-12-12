@@ -4,7 +4,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from api.server import API_PASSWORD, API_USERNAME  # reads .env
+from api.server import API_PASSWORD, API_USERNAME  # asks for them if not set
 
 
 BASE = "http://localhost:8000"

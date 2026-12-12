@@ -1,10 +1,15 @@
 import base64
 import json
+import os
 import threading
 import unittest
 from http.server import HTTPServer
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
+
+# throwaway credentials so the tests run without prompting
+os.environ.setdefault("API_USERNAME", "test-user")
+os.environ.setdefault("API_PASSWORD", "test-password")
 
 from api.server import API_PASSWORD, API_USERNAME, TransactionHandler, next_id, transactions
 
@@ -61,6 +66,28 @@ class RouteTests(unittest.TestCase):
         status, deleted = self.request("DELETE", f"/transactions/{tid}")
         self.assertEqual(status, 200)
         self.assertIn("deleted", deleted["message"])
+
+    def test_every_method_rejects_wrong_password(self):
+        for method, path in (("GET", "/transactions"), ("POST", "/transactions"),
+                             ("PUT", "/transactions/1"), ("DELETE", "/transactions/1")):
+            status, _ = self.request(method, path, {"amount": 1}, "wrong:wrong")
+            self.assertEqual(status, 401, method)
+
+    def test_invalid_input_returns_400(self):
+        for body in ({"banana": 1}, {"transaction_type": "payment"},
+                     {"transaction_type": "payment", "amount": "lots"},
+                     {"transaction_type": "payment", "amount": -5}):
+            status, _ = self.request("POST", "/transactions", body)
+            self.assertEqual(status, 400, body)
+
+    def test_missing_record_and_wrong_method(self):
+        self.assertEqual(self.request("GET", "/transactions/999999")[0], 404)
+        self.assertEqual(self.request("DELETE", "/transactions")[0], 405)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
 
 
 if __name__ == "__main__":

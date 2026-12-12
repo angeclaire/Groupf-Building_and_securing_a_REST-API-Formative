@@ -1,67 +1,76 @@
 # Building and Securing a REST API
 
-A plain-Python REST API for browsing and managing transaction records parsed from `data/modified_sms_v2.xml`.
+A plain-Python REST API for MoMo SMS transactions parsed from `data/modified_sms_v2.xml`.
 
 ## Requirements
 
 - Python 3.9 or newer
-- No third-party packages
+- No third-party packages to run the API (`reportlab` only to rebuild the PDF report)
 
 ## Setup
 
+Run from the project folder:
+
 ```powershell
-cd C:\Users\DELL\Desktop\Groupf-Building_and_securing_a_REST-API-Formative
-python dsa\parse_xml.py data\modified_sms_v2.xml
+python dsa\parse_xml.py         # writes data\modified_sms_v2.json
 python api\server.py
 ```
 
-The API listens on `http://localhost:8000`. Basic Auth credentials default to `admin` / `momo2026` for local testing. Override them before starting the server:
+The server asks you to type a username and password (the password stays hidden while you type). Use the same ones in curl or Postman. The API runs at `http://localhost:8000`.
+
+## Try it
+
+In a second terminal:
 
 ```powershell
-$env:API_USERNAME="admin"
-$env:API_PASSWORD="a-long-local-test-password"
-python api\server.py
-```
-
-## Test the API
-
-```powershell
-curl.exe -u admin:momo2026 http://localhost:8000/transactions
-curl.exe -u admin:momo2026 http://localhost:8000/transactions/1
-curl.exe -u admin:momo2026 -H "Content-Type: application/json" -d "{\"transaction_type\":\"payment\",\"amount\":1500,\"receiver\":\"Test Shop\"}" http://localhost:8000/transactions
-curl.exe -u admin:momo2026 -X PUT -H "Content-Type: application/json" -d "{\"amount\":1750}" http://localhost:8000/transactions/1692
-curl.exe -u admin:momo2026 -X DELETE http://localhost:8000/transactions/1692
+curl.exe -u "admin:YOUR_PASSWORD" http://localhost:8000/transactions/1
 curl.exe -u wrong:wrong http://localhost:8000/transactions
 ```
 
-The `PUT` example is for a record created by `POST`. Replace `1692` with the ID returned by `POST`.
+Every endpoint, with examples and error codes, is in [docs/api_docs.md](docs/api_docs.md).
 
-## DSA benchmark
+## Tests
 
 ```powershell
-python dsa\dsa_comparison.py data\modified_sms_v2.xml
+python -m unittest -v test_api
 ```
 
-The measured results are saved to `dsa/results.txt`.
+## Search comparison (DSA)
+
+```powershell
+python dsa\dsa_comparison.py
+```
+
+Results are saved to `dsa/results.txt`.
+
+## Rebuild the PDF report
+
+Run this after the search comparison, so the report shows the latest results:
+
+```powershell
+pip install reportlab
+python generate_report_assets.py
+```
+
+## Testing and validation (Nwando)
+
+The API was tested with curl and Postman; screenshots are in `screenshots/`.
+
+- A request with wrong credentials returned `401 Unauthorized`.
+- A GET with valid credentials returned the parsed transactions.
+- POST created a new transaction, PUT updated it and DELETE removed it.
 
 ## Project structure
 
-Testing & Validation- (Nwando)
+| Path | Contents |
+|---|---|
+| `api/server.py` | HTTP server, CRUD endpoints, Basic Auth |
+| `dsa/parse_xml.py` | XML to JSON parser |
+| `dsa/dsa_comparison.py` | Linear, dictionary and binary search comparison |
+| `docs/api_docs.md` | Endpoint documentation |
+| `screenshots/` | Test evidence |
+| `reports/` | PDF report |
 
-The API was tested thoroughly using curl commands to ensure all endpoints functioned correctly and security measures were active. The following test cases were executed:
+## Team participation sheet
 
-Unauthorized Access: A request with invalid credentials (wrong:wrong) correctly returned a 401 Unauthorized error.
-
-GET Transactions: A request with valid credentials successfully returned the list of parsed JSON transactions.
-
-POST Transaction: A new transaction was successfully created, returning a new ID (1692).
-
-PUT Transaction: The amount for ID 1692 was successfully updated to 9999.
-
-DELETE Transaction: ID 1692 was successfully removed from the database.
-- `api/server.py` - HTTP server and CRUD endpoints
-- `dsa/parse_xml.py` - XML-to-JSON parser
-- `dsa/dsa_comparison.py` - linear, dictionary, and binary search benchmark
-- `docs/api_docs.md` - endpoint documentation
-- `screenshots/` - authenticated and unauthorized API test evidence
-- `reports/` - PDF report and team participation sheet
+https://docs.google.com/spreadsheets/d/1s17FfecGjRNMoA7ZmGBeyBj9Q13SSCO1zpcH4GmqFZs/edit?usp=sharing_eip_se_dm&ts=6b1cf0ec
