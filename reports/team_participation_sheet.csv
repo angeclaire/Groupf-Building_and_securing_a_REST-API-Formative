@@ -1,2 +1,23 @@
-Team name,Assignment title,Meeting date,Meeting notes,Team member,Role,Participation / contribution
-Group F,Building and Securing a REST API,,,Name to be completed by team,API and repository implementation,"Record coding, testing, documentation, and meeting contributions"
+Team Members,Role/ Responsibilty,Email,,,,
+Mizero Laetitia,Data Parsing and API implementation,l.mizero@alustudent.com,,,,
+Uwineza Ange Claire,Authentication& Security,c.uwineza3@alustudent.com,,,,
+Kelechi Justina Oparaji,API documentation,k.oparaji@alustudent.com,,,,
+Ogoti Faith Kerubo,Data structures and algorithm,f.ogoti@alustudent.com,,,,
+Ukoh Esther Nwando,Testing and validation,n.ukoh@alustudent.com,,,,
+Task Allocation and Tracker,,,,,,
+,Task Allocated,Assigned Member,Deadline,"Completion Status
+ (Not Started/In Progress/Completed/Did not participate)",Reviewed by Team? (Yes/No),Comments
+,,Mizero Laetitia,8/12/2026,Completed,Yes,Excellent work
+,,Mizero Laetitia,9/12/2026,Completed,Yes,Excellent work
+,,Uwineza Ange Claire,9/12/2026,Completed,Yes,Excellent work
+,,Kelechi Justina Oparaji,12/12/2026,Completed,Yes,Excellent work
+,,Ogoti Faith Kerubo,9/12/2026,Completed,Yes,Excellent work
+,,Ukoh Esther Nwando,12/12/2026,Completed,Yes,"Good effort meeting the deadline, needs improvement."
+
+,,,,,,
+Meeting Attendance Log,,,,,,
+Meeting Date,Agenda,Facilitator,Attendees,Key Discussion Points,Next Steps,
+28/11/2026,,Chris Bergue,"laetitia,Ange,Kerubo,nwando",we discussed about the formative how we are going to do it and we shared the work and even decided the nextday we will meet,"Each member should review the assignment requirements, take responsibility for their assigned tasks, and prepare for the next meeting.",
+2/12/2026,,Chris Bergue,"laetitia,Ange,Kerubo,nwando",Discussing assignment progress,Members should begin implementing their assigned parts of the REST API and share their progress with the team.,
+6/12/2026,,Chris Bergue,"laetitia,Kerubo,Ange,Kelechi",Reviewing implementation progress,"Complete the remaining coding tasks, test the API endpoints, and resolve any errors identified during implementation.",
+12/12/2026,,Chris Bergue,"laetitia,kerubo,Ange,kelechi,Nwando",Reviewing final assignment tasks,"Review the completed work, ensure all deliverables are ready, and prepare the final submission.",
